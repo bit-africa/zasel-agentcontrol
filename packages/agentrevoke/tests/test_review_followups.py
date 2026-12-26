@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 from test_agent_fakes import FakeEmailEnv, FakeGateway, FakePermissionStore, _now
-from test_cancellation import _dead_pid, _left_running
+from test_cancellation import _left_running
 
 from agentrevoke import catalog, liveness
 from agentrevoke.adapters.scripted import ScriptedAdapter
@@ -138,7 +138,7 @@ def test_a_run_whose_setup_fails_leaves_nothing_half_made(store):
 def test_cleanup_never_cancels_a_run_that_finished_while_it_was_checking(store, monkeypatch):
     import socket
 
-    rid = _left_running(store, {"pid": _dead_pid(), "start": "1", "host": socket.gethostname()})
+    rid = _left_running(store, {"pid": 4_000_000, "start": "1", "host": socket.gethostname()})
     n_events = len(store.events(rid))
 
     def finishes_then_dies(info):

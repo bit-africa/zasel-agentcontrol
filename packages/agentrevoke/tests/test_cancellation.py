@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import socket
+import sys
 
 import pytest
 
@@ -89,6 +90,8 @@ def _dead_pid() -> int:
         pid += 1
 
 
+@pytest.mark.skipif(sys.platform == "win32",
+                    reason="liveness checks use os.kill(pid, 0), which is POSIX-only")
 def test_run_left_by_a_dead_process_is_cancelled(store):
     rid = _left_running(store, {"pid": _dead_pid(), "start": "1", "host": socket.gethostname()})
     assert cancel_abandoned_runs(store) == [rid]
@@ -110,6 +113,8 @@ def test_run_whose_pid_was_reused_by_another_program_is_cancelled(store):
     None,  # nothing recorded: can't tell
 ])
 def test_live_or_uncertain_runs_are_never_cancelled(store, process):
+    if process == "this" and sys.platform == "win32":
+        pytest.skip("liveness checks use os.kill(pid, 0), which is POSIX-only")
     info = liveness.this_process() if process == "this" else process
     rid = _left_running(store, info)
     assert cancel_abandoned_runs(store) == []
